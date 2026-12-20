@@ -18,6 +18,10 @@
     "maxLength": 180,
     "admins": ["你的QQ号"]
   },
+  "site": {
+    "statePath": "",
+    "mapPath": ""
+  },
   "switch": {
     "mc_to_qq": true,
     "qq_to_mc": true,

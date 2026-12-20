@@ -54,7 +54,17 @@ Realms 的自定义脚本没有网络能力（`@minecraft/server-net` 只在 BDS
 
 ## 快速开始
 
-前提：Linux、node 18+、docker。
+前提：Linux 或 Windows、node 18+、docker。
+
+**下载发行版**：[Releases](https://github.com/HapiYang/qq-realm-bridge/releases) 里有
+`qq-realm-bridge-vX.Y.Z-linux.tar.gz` 和 `qq-realm-bridge-vX.Y.Z-windows.zip`（同一份源码，脚本不同）；也可以直接 clone 仓库。
+
+**Windows**：装好 node 18+ 和 Docker Desktop 后，双击仓库根目录的三个 bat 即可：
+`1-装依赖.bat` → `2-填配置.bat` → `3-启动.bat`。NapCat 还是用 `docker compose up -d`，
+OneBot 配置放 `napcat\config\onebot11_<QQ号>.json`（见第 3 步）。常驻可把 `3-启动.bat`
+做成任务计划程序开机启动。
+
+下面以 Linux 为例：
 
 **1. 装依赖、填配置**
 
@@ -141,7 +151,8 @@ bridge/realm-admin.js        Realm 成员权限管理（Realms REST + QQ 管理�
 bridge/config.example.json   配置模板，复制成 config.json 再填
 docker-compose.yml           NapCat 容器，端口 3002(WS) / 3010(HTTP) / 6099(WebUI)
 napcat-config/               NapCat OneBot 反向 WS 模板
-1-启动.sh / 2-填配置.sh / 3-装成服务.sh
+1-启动.sh / 2-填配置.sh / 3-装成服务.sh   Linux 脚本
+1-装依赖.bat / 2-填配置.bat / 3-启动.bat  Windows 脚本
 ```
 
 运行时生成、已在 `.gitignore` 里（**不要提交**）：

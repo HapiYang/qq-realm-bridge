@@ -202,10 +202,11 @@ function parseMapData(msg) {
 }
 
 /* =======================  Minecraft 侧  ======================= */
-const STATE_PATH = '/home/hapi/mc-site/state.json';   // 给官网读在线状态
+const STATE_PATH = (cfg.site && cfg.site.statePath) || null;   // 可选：给网页读在线状态
 
 // 把当前在线名单写给官网（写失败不影响桥接）
 function writeState() {
+  if (!STATE_PATH) return;
   try {
     fs.writeFileSync(STATE_PATH, JSON.stringify({
       online: mcReady,
@@ -279,13 +280,14 @@ function initList() {
 
 // —— 网页地图：玩家实时坐标（给 /map.html 用）——
 // add_player 带 uuid+坐标，move_player 只带 runtime_id+坐标，所以用 runtime_id 做键。
-const MAP_PATH = '/home/hapi/mc-site/players.json';
+const MAP_PATH = (cfg.site && cfg.site.mapPath) || null;
 const posmap = new Map();   // runtime_id -> { uuid, name, x, y, z, yaw, at }
 const eidmap = new Map();   // entity_unique_id -> { uuid, name }（player_list 里带，用来认 move_player）
 const KEEP_MS = 30 * 60 * 1000;   // 忘了多久算「很久没露面」
 let botPos = null;                // 机器人自己的坐标 = 地图的«视野中心»
 
 function writeMap() {
+  if (!MAP_PATH) return;
   try {
     const now = Date.now();
     const best = new Map();                      // name -> 最新一条（实体包 / 信标包都往这汇）
