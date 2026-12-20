@@ -5,6 +5,9 @@ node_modules/
 bridge/config.json
 bridge/auth/
 
+# 运行时缓存（玩家名字 ↔ XUID）
+bridge/known-xuid.json
+
 # NapCat 运行时数据（QQ 登录态、缓存）
 napcat/
 

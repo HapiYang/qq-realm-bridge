@@ -7,7 +7,8 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "bedrock-protocol": "^3.60.1",
+    "bedrock-protocol": "^3.62.0",
+    "minecraft-data": "^3.120.0",
     "ws": "^8.18.0"
   }
 }

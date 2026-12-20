@@ -24,6 +24,8 @@ Realms 的自定义脚本**没有任何网络能力** —— `@minecraft/server-
 | 游戏 → 群 | 游戏聊天以 `[服务器名] <玩家> 内容` 发到群里 |
 | 上下线提醒 | 玩家进出服时群里提示 `🟢 某某 上线了（在线 3 人）` |
 | 在线玩家 | 群里发「在线」直接回在线名单 |
+| 指令菜单 | 群里发「菜单」/「帮助」回全部指令 |
+| 成员权限管理 | 管理员 QQ 在群里列成员、设访客/成员/操作员、移除、封禁、解封、改默认进服身份（走 Realms 官方 REST） |
 | 回声抑制 | 自己注入的话被读回来 8 秒内丢弃，不会在群里死循环 |
 | 限流 | 游戏侧 1.5 秒 1 条，防止 QQ 群的节奏刷爆游戏聊天栏 |
 | 自动重连 | QQ 侧 5s→30s 退避，MC 侧 3s→60s 退避 |
@@ -36,6 +38,21 @@ Realms 的自定义脚本**没有任何网络能力** —— `@minecraft/server-
 在线    在线玩家    谁在线    人数    玩家列表    list
 #在线   !在线       /在线
 ```
+
+发「菜单」/「帮助」/「help」，回全部指令。
+
+Realm 成员权限管理（仅 `qq.admins` 白名单里的管理员 QQ 可用）：
+
+```
+成员                                     成员名单（游戏ID + 权限 + 在线）
+设访客 <游戏ID>   设成员 <游戏ID>   设管理员 <游戏ID>   取消管理员 <游戏ID>
+移除 <游戏ID>     封禁 <游戏ID>     解封 <游戏ID>
+默认访客          默认成员
+查 <游戏ID>                             查 XUID
+```
+
+- 游戏ID 就是 Gamertag，也可直接写纯数字 XUID；XUID ↔ Gamertag 对照缓存在 `bridge/known-xuid.json`。
+- 角色为 Admin（管理员）的成员不能直接改成访客/成员（Realms 返回 403 6026，平台强制 Admin 保留操作员权限），要 Realm 主人在游戏里先去掉他的 Admin 角色。
 
 ## 快速开始
 
@@ -142,15 +159,20 @@ NapCat 开 `array` 后 `evt.message` 是分段数组，直接 `String()` 会得�
 
 基岩版玩家名会带 `§a` `§r` 之类的格式化码，转发前要 `replace(/§./g, '')`，不然群里显示 `LengBaiKai§r`。
 
-**7. Realms 永远跑最新正式版**
+**7. Realms 永远跑最新正式版 / 被踢 `outdated_client`**
 
-bedrock-protocol 是社区跟版本适配的。游戏大更新后如果报版本不支持：
+bedrock-protocol 是社区跟版本适配的。游戏大更新后若进服被踢 `outdated_client`，
+升依赖并把 `config.json` 的 `bot.version` 改成数据里有的版本（hotfix 经常和上一版同协议）：
 
 ```bash
-cd bridge && npm i bedrock-protocol@latest --ignore-scripts
+cd bridge && npm i bedrock-protocol@latest minecraft-data@latest --ignore-scripts
+node -e "console.log(require('bedrock-protocol/package.json').version)"
+# 看 node_modules/bedrock-protocol/src/options.js 的 CURRENT_VERSION
+# 和 node_modules/minecraft-data/minecraft-data/data/bedrock/ 里的版本目录
 ```
 
-`--ignore-scripts` 别漏，否则会尝试编译 raknet-native。
+`--ignore-scripts` 别漏，否则会尝试编译 raknet-native（机器人用 jsp-raknet，不需要）。
+例：1.26.71 与 1.26.70 协议号同为 2259（包变更 0），bedrock-protocol 3.62.0 填 `1.26.70` 即可。
 
 **8. 进服前失败不会重连（已修）**
 
@@ -175,7 +197,8 @@ cd bridge && npm i bedrock-protocol@latest --ignore-scripts
 ## 目录
 
 ```
-bridge/index.js              桥接主程序（全部逻辑都在这一个文件）
+bridge/index.js              桥接主程序
+bridge/realm-admin.js        Realm 成员权限管理（Realms REST + QQ 管理员指令）
 bridge/config.example.json   配置模板，复制成 config.json 再填
 docker-compose.yml           NapCat 容器，端口 3002(WS)/3010(HTTP)/6099(WebUI)
 napcat-config/               NapCat 的 OneBot 反向 WS 模板
@@ -189,6 +212,7 @@ napcat-config/               NapCat 的 OneBot 反向 WS 模板
 ```
 bridge/config.json           你的 Realm 邀请链接、群号、机器人 QQ 号
 bridge/auth/                 微软 token，等于账号凭据，绝不能提交
+bridge/known-xuid.json       玩家名字 ↔ XUID 缓存（自动生成）
 napcat/                      QQ 登录数据和缓存
 ```
 

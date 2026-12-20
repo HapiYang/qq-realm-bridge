@@ -8,13 +8,15 @@
     "username": "机器人名字Bot",
     "profilesFolder": "./auth",
     "authTitle": "",
-    "gamertag": ""
+    "gamertag": "",
+    "version": "1.26.70"
   },
   "qq": {
     "ws": "ws://127.0.0.1:3002",
     "accessToken": "",
     "group": 0,
-    "maxLength": 180
+    "maxLength": 180,
+    "admins": ["你的QQ号"]
   },
   "switch": {
     "mc_to_qq": true,
